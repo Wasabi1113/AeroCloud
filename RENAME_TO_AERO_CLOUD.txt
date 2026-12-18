@@ -1,0 +1,36 @@
+Renaming the OspreyLauncher repo to AeroCloud (do these in order)
+
+1. Rename on GitHub
+   github.com/Wasabi1113/OspreyLauncher, Settings (top tab), General,
+   "Repository name": type AeroCloud, press Rename.
+   Old links keep working because GitHub forwards them.
+
+2. Tell GitHub Desktop the new address
+   GitHub Desktop, pick the repository, Repository menu, Repository settings,
+   Remote tab. Change the "Primary remote repository (origin)" to
+   https://github.com/Wasabi1113/AeroCloud.git and press Save.
+   (It may already show the new name after a Fetch. If so, nothing to do.)
+
+3. Optional: rename the folder on your PC
+   In GitHub Desktop: Repository menu, Remove (do NOT tick "move to trash").
+   In File Explorer rename C:\Github\OspreyLauncher to C:\Github\AeroCloud.
+   In GitHub Desktop: File, Add local repository, pick C:\Github\AeroCloud.
+
+4. Put the new files in
+   Unzip the big zip. Copy everything inside its AeroCloud folder into
+   C:\Github\AeroCloud (include the hidden .github and .gitignore) and
+   replace the old files. Delete nothing else.
+   GitHub Desktop shows the changes. Summary "Rename to Aero Cloud", Commit,
+   Push origin.
+
+5. Release it
+   github.com/Wasabi1113/AeroCloud, Releases, Draft a new release,
+   tag v1.1.0, Create new tag, Publish release.
+   Wait for the green check under Actions. The file is Aero-Cloud-Setup.exe.
+
+6. Install it once by hand
+   Run Aero-Cloud-Setup.exe. It replaces Osprey Launcher in place (same
+   program id), removes the old shortcuts, and keeps your settings.
+   Old launchers cannot update themselves across a rename because the
+   download address changes, so everyone installs this one by hand once.
+   After that, updates come by themselves as before.

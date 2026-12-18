@@ -39,5 +39,6 @@ jobs:
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/Osprey-Launcher-Setup.exe
+          files: dist/Aero-Cloud-Setup.exe
           generate_release_notes: true
+          fail_on_unmatched_files: true

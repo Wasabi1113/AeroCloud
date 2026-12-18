@@ -10,7 +10,7 @@ import time
 
 README = """Osprey Racing workspace
 
-The programs started from the Osprey Launcher read and write files here so
+The programs started from Aero Cloud read and write files here so
 they can work together. You can open the files in any text editor.
 
   shared\\pose.json     the last pose Pose Assistant applied to the car

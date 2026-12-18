@@ -1,8 +1,11 @@
-Osprey Launcher, first time setup
+Aero Cloud, first time setup (for a brand new repo)
 
-1. On github.com create a new PUBLIC repository named OspreyLauncher under Wasabi1113.
+1. On github.com create a new PUBLIC repository named AeroCloud under Wasabi1113.
 2. In GitHub Desktop clone it, copy everything from this folder into it (including the hidden .github and .gitignore), Commit, then Publish branch.
-3. On GitHub: Releases, Draft a new release, tag v1.0.0, Publish release.
-4. Wait for the green check under Actions. The installer appears on the release.
+3. On GitHub: Releases, Draft a new release, tag v1.1.0, Publish release.
+4. Wait for the green check under Actions. The installer Aero-Cloud-Setup.exe appears on the release.
+
+Already have the OspreyLauncher repo? Do not make a new one. Rename it instead,
+see RENAME_TO_AERO_CLOUD.txt.
 
 To try it before that, on Windows: python\python.exe run_launcher.py --demo

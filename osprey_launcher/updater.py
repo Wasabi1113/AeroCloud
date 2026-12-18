@@ -46,7 +46,7 @@ def pick_asset(release):
 
 def _http_json(url):
     req = urllib.request.Request(url, headers={
-        "User-Agent": "OspreyLauncher-updater",
+        "User-Agent": "AeroCloud-updater",
         "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
         return json.loads(resp.read().decode("utf-8"))
@@ -114,7 +114,7 @@ class Updater:
         self.current = version.__version__ if current is None else current
         self.folder = folder or os.path.join(
             os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
-            "OspreyLauncher", "updates")
+            "AeroCloud", "updates")
         self.fetch = fetch
         self.opener = opener or self._open
         self.launch = launch
@@ -127,7 +127,7 @@ class Updater:
     @staticmethod
     def _open(url):
         req = urllib.request.Request(
-            url, headers={"User-Agent": "OspreyLauncher-updater"})
+            url, headers={"User-Agent": "AeroCloud-updater"})
         return urllib.request.urlopen(req, timeout=30)
 
     def check(self, force=False):
@@ -168,7 +168,7 @@ class Updater:
     def _run(self, info):
         try:
             os.makedirs(self.folder, exist_ok=True)
-            name = "Osprey-Launcher-%s-Setup.exe" % info["latest"]
+            name = "Aero-Cloud-%s-Setup.exe" % info["latest"]
             final = os.path.join(self.folder, name)
             part = final + ".part"
             sha = hashlib.sha256()

@@ -182,7 +182,7 @@ poll();
 setTimeout(() => checkUpdates(false), 2500);
 
 $("#rmSelf").onclick = async () => {
-  if (!confirm("Uninstall the Osprey Launcher?\n\nThis removes the launcher and everything it saved or downloaded.\n\n" +
+  if (!confirm("Uninstall Aero Cloud?\n\nThis removes the launcher and everything it saved or downloaded.\n\n" +
       "Programs you installed with it stay on this PC. Remove those first with their Uninstall button if you want them gone too. " +
       "Your shared workspace folder is not touched.\n\nThis cannot be undone.")) return;
   let r;

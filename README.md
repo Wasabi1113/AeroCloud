@@ -1,12 +1,12 @@
-# Osprey Launcher
+# Aero Cloud
 
-One window for the Osprey Racing aero tools. Install the ones you want, update them, start them, and let them share a workspace folder.
+Aero Cloud is one window for the Osprey Racing aero tools. Install the ones you want, update them, start them, and let them share a workspace folder.
 
 Windows only, because SOLIDWORKS is. No command window ever appears.
 
 ## For users
 
-Download `Osprey-Launcher-Setup.exe` from the Releases page, run it, and open the launcher. Press Install on a program, or Install all. Windows may show a SmartScreen warning because the installer is not signed. Choose More info, then Run anyway.
+Download `Aero-Cloud-Setup.exe` from the Releases page, run it, and open the launcher. Press Install on a program, or Install all. Windows may show a SmartScreen warning because the installer is not signed. Choose More info, then Run anyway.
 
 ## For the team: adding a program
 

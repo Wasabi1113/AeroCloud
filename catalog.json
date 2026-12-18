@@ -11,6 +11,7 @@
       "status": "available",
       "repo": "Wasabi1113/PoseAssistant",
       "app_id": "{55265971-8A89-4A37-868A-A0B4F9B8255B}",
+      "window_title": "Pose Assistant",
       "run": { "exe": "python\\pythonw.exe", "args": ["run_osprey_aero.py"] }
     },
     {

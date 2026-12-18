@@ -68,7 +68,7 @@ def main(argv=None):
             port = int(argv[i + 1])
     srv = server.make_server(store, port=port)
     url = "http://127.0.0.1:%d/" % srv.server_address[1]
-    print("Osprey Launcher %s is at %s" % (version.__version__, url))
+    print("Aero Cloud %s is at %s" % (version.__version__, url))
     threading.Thread(target=store.manager.refresh, daemon=True).start()
     if "--no-window" not in argv:
         threading.Timer(0.4, lambda: print("Opened as", open_window(url))).start()

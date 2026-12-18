@@ -18,8 +18,21 @@ from . import apps, registry, selfremove, updater, version, workspace
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-APP_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"),
-                       "OspreyLauncher")
+_BASE = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
+APP_DIR = os.path.join(_BASE, "AeroCloud")
+OLD_APP_DIR = os.path.join(_BASE, "OspreyLauncher")   # before the rename
+
+
+def _migrate_old_folder():
+    """Keep the saved settings from when this was called Osprey Launcher."""
+    try:
+        if os.path.isdir(OLD_APP_DIR) and not os.path.exists(APP_DIR):
+            os.rename(OLD_APP_DIR, APP_DIR)
+    except OSError:
+        pass
+
+
+_migrate_old_folder()
 
 
 class Store:
@@ -104,7 +117,7 @@ def browse_folder(start=""):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "OspreyLauncher"
+    server_version = "AeroCloud"
     protocol_version = "HTTP/1.1"
     store = None
     token = ""
@@ -211,7 +224,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/uninstall":
             if m.busy():
                 return self._send(200, {"ok": False, "error": "Wait for the running install to finish first."})
-            plan = selfremove.plan(ROOT, [APP_DIR])
+            plan = selfremove.plan(ROOT, [APP_DIR, OLD_APP_DIR])
             if plan.get("error"):
                 return self._send(200, {"ok": False, "error": plan["error"]})
             self._send(200, {"ok": True})
@@ -238,7 +251,7 @@ def make_server(store, port=0, token=None):
     return server
 
 
-def serve_until_closed(server, store, idle_seconds=25.0, first_ping=180.0):
+def serve_until_closed(server, store, idle_seconds=300.0, first_ping=180.0):
     """Run until the window has been closed for a while. Never while an
     install is still going."""
     thread = threading.Thread(target=server.serve_forever, daemon=True)

@@ -1,7 +1,7 @@
-; Builds Osprey-Launcher-Setup.exe with Inno Setup (free).
+; Builds Aero-Cloud-Setup.exe with Inno Setup (free).
 ; Run:  ISCC.exe /DAppVersion=1.0.0 installer\launcher.iss
 
-#define AppName "Osprey Launcher"
+#define AppName "Aero Cloud"
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
@@ -16,7 +16,7 @@ DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName=Osprey Racing
 DisableProgramGroupPage=yes
 OutputDir=..\dist
-OutputBaseFilename=Osprey-Launcher-Setup
+OutputBaseFilename=Aero-Cloud-Setup
 SetupIconFile=..\osprey_launcher\web\favicon.ico
 UninstallDisplayIcon={app}\osprey_launcher\web\favicon.ico
 Compression=lzma2/max
@@ -32,6 +32,9 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [InstallDelete]
 Type: filesandordirs; Name: "{app}\osprey_launcher"
+; Shortcuts from when this was called Osprey Launcher.
+Type: files; Name: "{autoprograms}\Osprey Launcher.lnk"
+Type: files; Name: "{autodesktop}\Osprey Launcher.lnk"
 
 [Files]
 Source: "..\python\*"; DestDir: "{app}\python"; Excludes: "__pycache__,*.sldprt,*.sldasm,*.step,*.stp,*.stl,*.iges,*.igs,*.obj,*.x_t,car.json,car.step"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -43,6 +46,7 @@ Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 [UninstallDelete]
 ; Removing the launcher also removes everything it saved or downloaded.
 Type: filesandordirs; Name: "{app}"
+Type: filesandordirs; Name: "{localappdata}\AeroCloud"
 Type: filesandordirs; Name: "{localappdata}\OspreyLauncher"
 
 [Icons]

@@ -15,7 +15,7 @@ import threading
 import time
 import urllib.request
 
-from . import updater, version
+from . import updater, version, winfront
 
 CACHE_SECONDS = 600
 NO_WINDOW = 0x08000000
@@ -325,8 +325,12 @@ class Manager:
         env = dict(os.environ)
         env["OSPREY_WORKSPACE"] = self.workspace_fn()
         env["OSPREY_LAUNCHER"] = version.__version__
+        winfront.allow_any_to_front()
         try:
             self.start(exe, e["run"].get("args", []), base, env)
         except OSError as exc:
             return "Could not start it: %s" % exc.strerror
+        title = str(e.get("window_title") or "").strip()
+        if title:
+            winfront.bring_to_front_later(title)
         return ""
