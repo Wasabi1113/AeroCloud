@@ -88,6 +88,7 @@ def main():
             os.makedirs(os.path.join(loc, "python"), exist_ok=True)
             open(os.path.join(loc, "python", "pythonw.exe"), "w").close()
             ver = os.path.basename(path).split("-")[1]
+            open(os.path.join(tmp, "unins000.exe"), "w").close()
             reg.write(GUID, loc, ver, '"%s"' % os.path.join(tmp, "unins000.exe"))
         return 0
 
@@ -127,6 +128,21 @@ def main():
     wait(m)
     check("removed", not m.state()[0]["installed"] and "unins000.exe" in ran[-1][0])
     check("launch refused when not installed", m.launch("pose_assistant") != "")
+
+    # a leftover record whose files are gone: shown as damaged, repairable and removable
+    m.registry.write(GUID, os.path.join(tmp, "Gone"), "1.0.0", os.path.join(tmp, "Gone", "unins000.exe"))
+    s = m.state()[0]
+    check("missing files are noticed", s["installed"] and s["damaged"])
+    check("launch explains the missing files", "missing" in m.launch("pose_assistant"))
+    check("repair installs again", m.request("install", "pose_assistant"))
+    wait(m)
+    s = m.state()[0]
+    check("repaired", s["installed"] and not s["damaged"])
+    m.registry.write(GUID, os.path.join(tmp, "Gone"), "1.0.0", os.path.join(tmp, "Gone", "unins000.exe"))
+    m.remove_wait = 0.2
+    check("removing a stale record works", m.request("remove", "pose_assistant"))
+    wait(m)
+    check("stale record cleared", not m.state()[0]["installed"] and m.task("pose_assistant")["state"] == "idle")
 
     # failures
     state["release"] = rel("v1.3.0")

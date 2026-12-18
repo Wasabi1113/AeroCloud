@@ -44,9 +44,11 @@ def setup():
             reg.remove("{55265971-8A89-4A37-868A-A0B4F9B8255B}")
         else:
             loc = os.path.join(tmp, "Pose Assistant")
-            os.makedirs(loc, exist_ok=True)
-            reg.write("{55265971-8A89-4A37-868A-A0B4F9B8255B}", loc, "1.0.1",
-                      os.path.join(tmp, "unins000.exe"))
+            os.makedirs(os.path.join(loc, "python"), exist_ok=True)
+            open(os.path.join(loc, "python", "pythonw.exe"), "w").close()
+            unins = os.path.join(tmp, "unins000.exe")
+            open(unins, "w").close()
+            reg.write("{55265971-8A89-4A37-868A-A0B4F9B8255B}", loc, "1.0.1", unins)
         return 0
 
     return {"folder": os.path.join(tmp, "data"), "backend": reg, "fetch": fetch,

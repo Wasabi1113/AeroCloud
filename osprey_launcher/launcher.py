@@ -46,7 +46,7 @@ def open_window(url, size=(1280, 820)):
                 exe, "--app=%s" % url, "--window-size=%d,%d" % size,
                 "--user-data-dir=%s" % profile, "--no-first-run",
                 "--no-default-browser-check",
-                "--disable-features=Translate,msEdgeSignin"])
+                "--disable-sync", "--disable-features=Translate,msImplicitSignin,msEdgeSignin"])
             return "app window"
         except Exception:
             _log_crash(traceback.format_exc())

@@ -27,33 +27,42 @@ const glyph = (k) => '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor"
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const mb = (n) => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB";
 
+function pills(a) {
+  const out = [];
+  if (a.installed) out.push('<span class="pill">Installed <b>' + esc(a.installed_version || "?") + "</b></span>");
+  if (a.latest && (!a.installed || a.update)) out.push('<span class="pill' + (a.update ? " hot" : "") + '">Newest <b>' + esc(a.latest) + "</b></span>");
+  if (a.size && (!a.installed || a.update)) out.push('<span class="pill">' + mb(a.size) + "</span>");
+  if (a.damaged) out.push('<span class="pill warn">Files missing</span>');
+  if (!a.reachable && !a.installed) out.push('<span class="pill warn">Can not reach GitHub</span>');
+  return out.join("");
+}
+
 function card(a) {
   const t = a.task, busy = ["queued", "downloading", "installing", "removing"].includes(t.state);
-  let ribbon = "", stat = "", acts = "", bar = "";
-  if (a.soon) { ribbon = '<span class="ribbon">COMING SOON</span>'; stat = "Planned"; acts = '<button class="primary" disabled>Coming soon</button>'; }
-  else {
-    if (a.update) ribbon = '<span class="ribbon upd">UPDATE</span>';
-    else if (a.installed) ribbon = '<span class="ribbon ok">INSTALLED</span>';
-    if (a.installed) stat = "Installed <b>" + esc(a.installed_version || "?") + "</b>" + (a.update ? " &middot; newest <b>" + esc(a.latest) + "</b>" : "");
-    else stat = a.reachable ? (a.latest ? "Newest <b>" + esc(a.latest) + "</b>" + (a.size ? " &middot; " + mb(a.size) : "") : "Not installed") : "Could not reach GitHub";
-    if (t.state === "error") stat = esc(t.error);
-    if (a.update) acts = '<button class="primary" data-act="install">Update</button><button data-act="launch">Play</button>';
-    else if (a.installed) acts = '<button class="primary" data-act="launch">Play</button>';
-    else acts = '<button class="primary" data-act="install"' + (a.reachable ? "" : " disabled") + ">Install</button>";
-    if (a.installed) acts += '<button class="link" data-act="remove">Uninstall</button>';
-    if (busy) {
-      const pct = t.total ? Math.round(100 * t.done / t.total) : 0;
-      const label = { queued: "Waiting", downloading: "Downloading " + pct + "%", installing: "Installing", removing: "Removing" }[t.state];
-      stat = label;
-      bar = '<div class="bar' + (t.state === "downloading" ? "" : " busy") + '"><i style="width:' + pct + '%"></i></div>';
-      acts = '<button class="primary" disabled>' + label + "</button>";
-    }
+  const style = ' style="--c:' + esc(a.accent) + '"';
+  if (a.soon) {
+    return '<div class="card soon" data-id="' + a.id + '"' + style + '><div class="sart">' + glyph(a.icon) + "</div>" +
+      '<div class="sbody"><div class="cname">' + esc(a.name) + '</div><div class="ctag">' + esc(a.tagline) + '</div>' +
+      '<div class="cdesc">' + esc(a.description) + '</div></div><span class="ribbon">COMING SOON</span></div>';
   }
-  return '<div class="card' + (a.soon ? " soon" : "") + '" data-id="' + a.id + '" style="--c:' + esc(a.accent) + '">' +
-    '<div class="art">' + glyph(a.icon) + ribbon + "</div>" +
+  let acts = "", bar = "", msg = "";
+  if (a.damaged) acts = '<button class="primary big" data-act="install">Repair</button>';
+  else if (a.update) acts = '<button class="primary big" data-act="install">Update to ' + esc(a.latest) + '</button><button class="big" data-act="launch">Play</button>';
+  else if (a.installed) acts = '<button class="primary big" data-act="launch">Play</button>';
+  else acts = '<button class="primary big" data-act="install"' + (a.reachable ? "" : " disabled") + ">Install</button>";
+  if (a.installed) acts += '<button class="link" data-act="remove">Uninstall</button>';
+  if (busy) {
+    const pct = t.total ? Math.round(100 * t.done / t.total) : 0;
+    const label = { queued: "Waiting", downloading: "Downloading " + pct + "%", installing: "Installing", removing: "Removing" }[t.state];
+    bar = '<div class="bar' + (t.state === "downloading" ? "" : " busy") + '"><i style="width:' + pct + '%"></i></div><div class="cstat">' + label + "</div>";
+    acts = '<button class="primary big" disabled>' + label + "</button>";
+  }
+  if (t.state === "error") msg = '<div class="errbox">' + esc(t.error) + "</div>";
+  const state = a.damaged ? '<span class="ribbon warn">NEEDS REPAIR</span>' : a.update ? '<span class="ribbon upd">UPDATE</span>'
+    : a.installed ? '<span class="ribbon ok">INSTALLED</span>' : "";
+  return '<div class="card big" data-id="' + a.id + '"' + style + '><div class="art">' + glyph(a.icon) + state + "</div>" +
     '<div class="cbody"><div class="cname">' + esc(a.name) + '</div><div class="ctag">' + esc(a.tagline) + "</div>" +
-    '<div class="cdesc">' + esc(a.description) + "</div>" +
-    '<div class="cstat' + (t.state === "error" ? " err" : "") + '">' + stat + "</div>" + bar +
+    '<div class="cdesc">' + esc(a.description) + '</div><div class="pills">' + pills(a) + "</div>" + bar + msg +
     '<div class="cact">' + acts + "</div></div></div>";
 }
 
@@ -62,12 +71,18 @@ function render() {
   const sig = JSON.stringify([st.apps, st.workspace.files.map((f) => f.name + f.bytes), st.workspace.path]);
   if (sig !== S.shown) {
     S.shown = sig;
-    $("#grid").innerHTML = st.apps.map(card).join("");
+    $("#grid").innerHTML = st.apps.filter((a) => !a.soon).map(card).join("");
+    const soon = st.apps.filter((a) => a.soon);
+    $("#soonGrid").innerHTML = soon.map(card).join("");
+    $("#soonHead").hidden = !soon.length;
+    for (const a of st.apps) {
+      if (a.task.state === "error" && S.toasted !== a.id + a.task.error) { S.toasted = a.id + a.task.error; toast(a.name + ": " + a.task.error); }
+    }
     const inst = st.apps.filter((a) => a.installed);
     $("#installedList").innerHTML = inst.length ? inst.map((a) =>
       '<a class="navitem' + (a.update ? " upd" : "") + '" data-play="' + a.id + '"><span class="dot"></span>' + esc(a.name) + '<span class="play">PLAY</span></a>').join("")
       : '<div class="navempty">Nothing yet</div>';
-    const miss = st.apps.filter((a) => !a.soon && (!a.installed || a.update) && !(a.task.state !== "idle" && a.task.state !== "error"));
+    const miss = st.apps.filter((a) => !a.soon && (!a.installed || a.update || a.damaged) && !(a.task.state !== "idle" && a.task.state !== "error"));
     const ia = $("#installAll");
     ia.disabled = !miss.length || st.busy;
     ia.textContent = miss.length && st.apps.some((a) => a.installed && a.update) && !st.apps.some((a) => !a.soon && !a.installed) ? "Update all" : "Install all";

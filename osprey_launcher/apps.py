@@ -117,6 +117,17 @@ class Manager:
         self.tasks = {}                      # id -> state dict
         self.queue = []
         self.worker = None
+        self.remove_wait = 90.0
+
+    def exe_path(self, e, rec):
+        """Where the program's start file should be, or '' when it cannot be
+        inside its install folder."""
+        if not rec or not rec.get("location"):
+            return ""
+        base = os.path.normpath(rec["location"])
+        exe = os.path.normpath(os.path.join(
+            base, *e["run"]["exe"].replace("/", "\\").split("\\")))
+        return exe if exe.startswith(base + os.sep) else ""
 
     # -- looking ---------------------------------------------------------
     def entry(self, app_id):
@@ -158,13 +169,15 @@ class Manager:
                     "description": e.get("description", ""),
                     "icon": e.get("icon", ""), "accent": e.get("accent", "#0096ff"),
                     "soon": e.get("status") == "soon", "installed": False,
-                    "installed_version": "", "latest": "", "update": False,
+                    "installed_version": "", "latest": "", "update": False, "damaged": False,
                     "size": 0, "reachable": True, "task": self.task(e["id"])}
             if not item["soon"]:
                 rec = self.registry.read(e["app_id"])
                 if rec:
                     item["installed"] = True
                     item["installed_version"] = rec.get("version", "")
+                    exe = self.exe_path(e, rec)
+                    item["damaged"] = not exe or not os.path.isfile(exe)
                 with self.lock:
                     hit = self.latest.get(e["id"])
                 if hit:
@@ -213,7 +226,7 @@ class Manager:
         for item in self.state():
             if item["soon"] or not item["reachable"] and not item["installed"]:
                 continue
-            if not item["installed"] or item["update"]:
+            if not item["installed"] or item["update"] or item["damaged"]:
                 count += bool(self.request("install", item["id"]))
         return count
 
@@ -276,10 +289,24 @@ class Manager:
         if not rec:
             return
         self._set(app_id, state="removing")
-        code = self.run(uninstall_path(rec.get("uninstall")),
-                        ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"])
-        if code != 0:
-            raise RuntimeError("The uninstaller stopped with code %s." % code)
+        unins = uninstall_path(rec.get("uninstall"))
+        if unins and os.path.isfile(unins):
+            code = self.run(unins, ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"])
+            if code != 0:
+                raise RuntimeError("The uninstaller stopped with code %s." % code)
+            # The uninstaller can hand over to a temporary copy and return
+            # early, so wait until Windows no longer lists the program.
+            deadline = time.time() + self.remove_wait
+            while self.registry.read(e["app_id"]) and time.time() < deadline:
+                time.sleep(0.5)
+        if self.registry.read(e["app_id"]):
+            # Its files are gone or the uninstaller is missing. Clear the
+            # leftover record so the card is not stuck on "installed".
+            folder = rec.get("location") or ""
+            if not folder or not os.path.isdir(folder) or not unins or not os.path.isfile(unins):
+                self.registry.remove(e["app_id"])
+            if self.registry.read(e["app_id"]):
+                raise RuntimeError("Windows still lists it. Remove it in Settings, Apps.")
 
     # -- playing ---------------------------------------------------------
     def launch(self, app_id):
@@ -292,9 +319,9 @@ class Manager:
         if not rec or not rec.get("location"):
             return "It is not installed."
         base = os.path.normpath(rec["location"])
-        exe = os.path.normpath(os.path.join(base, *e["run"]["exe"].replace("/", "\\").split("\\")))
-        if not exe.startswith(base + os.sep) or not os.path.isfile(exe):
-            return "The program files are missing. Try Update to repair it."
+        exe = self.exe_path(e, rec)
+        if not exe or not os.path.isfile(exe):
+            return "The program's files are missing from %s. Press Repair to install it again." % base
         env = dict(os.environ)
         env["OSPREY_WORKSPACE"] = self.workspace_fn()
         env["OSPREY_LAUNCHER"] = version.__version__
