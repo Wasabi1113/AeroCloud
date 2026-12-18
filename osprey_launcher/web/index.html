@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Osprey Racing Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="osprey-token" content="__TOKEN__">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <img class="logo" src="logo.png" alt="Osprey Racing">
+    <div>
+      <div class="title">OSPREY <span class="slashes">//</span> LAUNCHER</div>
+      <div class="subtitle">aero tools <i>&middot;</i> one place</div>
+    </div>
+    <div class="spacer"></div>
+    <span class="chip" id="chipWs" title="Shared workspace folder"></span>
+    <button class="primary" id="installAll">Install all</button>
+  </header>
+
+  <nav id="nav">
+    <div class="navlabel">LIBRARY</div>
+    <a class="navitem on" data-page="library">Library</a>
+    <a class="navitem" data-page="workspace">Workspace</a>
+    <div class="navlabel">INSTALLED</div>
+    <div id="installedList"></div>
+    <div class="navfoot"><span id="verText"></span><a id="checkUpd" class="uplink">Check for updates</a><a id="rmSelf" class="uplink rm">Uninstall launcher</a></div>
+  </nav>
+
+  <main id="main">
+    <section class="page on" id="page_library">
+      <h1>Library</h1>
+      <p class="lede">Install the programs you want. Each one updates from here too.</p>
+      <div id="grid"></div>
+    </section>
+
+    <section class="page" id="page_workspace">
+      <h1>Workspace</h1>
+      <p class="lede">The programs share one folder. They leave small files in it for each other, so a pose from one program can be picked up by the next.</p>
+      <div class="panel">
+        <label for="wsPath">Workspace folder</label>
+        <div class="row">
+          <input id="wsPath" type="text" spellcheck="false">
+          <button id="wsBrowse">Browse</button>
+          <button id="wsOpen">Open folder</button>
+          <button class="primary" id="wsSave">Save</button>
+        </div>
+        <div id="wsMsg" class="msg"></div>
+      </div>
+      <div class="panel">
+        <div class="panelhead">Shared files right now</div>
+        <div id="wsFiles" class="files"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

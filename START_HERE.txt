@@ -1,0 +1,8 @@
+Osprey Launcher, first time setup
+
+1. On github.com create a new PUBLIC repository named OspreyLauncher under Wasabi1113.
+2. In GitHub Desktop clone it, copy everything from this folder into it (including the hidden .github and .gitignore), Commit, then Publish branch.
+3. On GitHub: Releases, Draft a new release, tag v1.0.0, Publish release.
+4. Wait for the green check under Actions. The installer appears on the release.
+
+To try it before that, on Windows: python\python.exe run_launcher.py --demo
