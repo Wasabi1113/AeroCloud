@@ -230,8 +230,9 @@ class Handler(BaseHTTPRequestHandler):
             plan = selfremove.plan(ROOT, [APP_DIR, OLD_APP_DIR])
             if plan.get("error"):
                 return self._send(200, {"ok": False, "error": plan["error"]})
+            if not selfremove.start(plan):
+                return self._send(200, {"ok": False, "error": "Windows would not start the cleanup. Remove it in Settings, Apps instead."})
             self._send(200, {"ok": True})
-            selfremove.start(plan)
             threading.Timer(0.8, os._exit, args=(0,)).start()
             return
         if path == "/api/update/check":

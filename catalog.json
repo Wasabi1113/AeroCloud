@@ -21,6 +21,25 @@
       "art": "pose_car"
     },
     {
+      "id": "driver_view",
+      "name": "Driver View",
+      "tagline": "Drive the car and see what the driver sees.",
+      "description": "Autocross, skidpad and acceleration in 3D with a chase and a cockpit view. Drive the built in car, or the team car once Pose Assistant has sent it over.",
+      "repo": "Wasabi1113/DriverView",
+      "app_id": "{3581C038-1909-424C-B7DF-39EDE8420111}",
+      "window_title": "Driver View",
+      "run": {
+        "exe": "python\\pythonw.exe",
+        "args": [
+          "run_driver_view.py"
+        ]
+      },
+      "accent": "#3a8cff",
+      "icon": "drive",
+      "status": "available",
+      "art": "driver_view"
+    },
+    {
       "id": "wing_designer",
       "name": "Multi-Element Optimizer",
       "tagline": "Airfoils, angles and chord lengths as variables.",
@@ -29,15 +48,6 @@
       "accent": "#3fcf8e",
       "status": "soon",
       "art": "flow"
-    },
-    {
-      "id": "driver_mode",
-      "name": "Driver Visibility Check",
-      "tagline": "See what the driver sees from the seat.",
-      "description": "Put the newest model or any chosen parts on the car and drive it to see what the driver sees.",
-      "icon": "drive",
-      "accent": "#e36b52",
-      "status": "soon"
     }
   ]
 }

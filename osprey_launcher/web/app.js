@@ -79,6 +79,8 @@ const ART = {
     '<path stroke="#bfe0ff" d="M-5,76 C25,86 60,95 105,95"/></g><image href="app_multi_element_foils.png" width="100" height="100"/></g></svg>',
 };
 function art(a) { return ART[a.art] || glyph(a.icon); }
+// the Driver View picture is a file of its own; once it is in, draw again
+fetch("app_driver_view.svg").then((r) => (r.ok ? r.text() : "")).then((t) => { if (t.includes("<svg")) { ART.driver_view = t; S.shown = ""; if (S.state) render(); } }).catch(() => {});
 
 async function pickVersion(id) {
   const a = S.state.apps.find((x) => x.id === id);

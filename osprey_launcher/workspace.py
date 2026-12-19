@@ -14,6 +14,7 @@ The programs started from Aero Cloud read and write files here so
 they can work together. You can open the files in any text editor.
 
   shared\\pose.json     the last pose Pose Assistant applied to the car
+  shared\\car_mesh.bin  the car Pose Assistant sent to Driver View
 
 Do not rename the shared folder. It is safe to delete a file. The program that
 wrote it will make it again.

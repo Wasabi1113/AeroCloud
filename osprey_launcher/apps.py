@@ -193,7 +193,7 @@ class Manager:
                     "tagline": e.get("tagline", ""),
                     "description": e.get("description", ""),
                     "icon": e.get("icon", ""), "accent": e.get("accent", "#0096ff"),
-                    "art": e.get("art") if e.get("art") in ("pose_car", "flow") else "",
+                    "art": e.get("art") if e.get("art") in ("pose_car", "flow", "driver_view") else "",
                     "soon": e.get("status") == "soon", "installed": False,
                     "installed_version": "", "latest": "", "update": False, "damaged": False,
                     "size": 0, "reachable": True, "task": self.task(e["id"])}

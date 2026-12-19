@@ -210,3 +210,31 @@ button.danger { background: linear-gradient(180deg, #d9573c, #b8432b); border-co
 button.danger:hover:not(:disabled) { background: linear-gradient(180deg, #ec6a4e, #c94d33); border-color: #ffb09c; }
 .card.soon { padding-top: 34px; }
 .pill.ok { color: var(--ok); border-color: rgba(63,207,142,.4); }
+
+/* Driver View icon */
+.dvart * { transform-box: view-box; }
+.dvart .world, .dvart .wheel { transform-origin: 32px 62px; }
+.dvart .sl { fill: #4a525e; }
+.dvart .rk, .dvart .shk, .dvart .coil, .dvart .shkmove, .dvart .pr { transform-origin: 0 0; }
+.dvart:hover .world, .card:hover .dvart .world, .brand:hover .dvart .world { animation: dvpan 2.4s ease-in-out infinite; }
+.dvart:hover .wheel, .card:hover .dvart .wheel, .brand:hover .dvart .wheel { animation: dvsteer 2.4s ease-in-out infinite; }
+.dvart:hover .sl, .card:hover .dvart .sl, .brand:hover .dvart .sl { animation: dvrev 1.2s steps(1) infinite; }
+.dvart:hover .s2, .card:hover .dvart .s2, .brand:hover .dvart .s2, .dvart:hover .s7, .card:hover .dvart .s7, .brand:hover .dvart .s7 { animation-delay: .12s; }
+.dvart:hover .s3, .card:hover .dvart .s3, .brand:hover .dvart .s3, .dvart:hover .s6, .card:hover .dvart .s6, .brand:hover .dvart .s6 { animation-delay: .24s; }
+.dvart:hover .s4, .card:hover .dvart .s4, .brand:hover .dvart .s4, .dvart:hover .s5, .card:hover .dvart .s5, .brand:hover .dvart .s5 { animation-delay: .36s; }
+.dvart:hover .rk, .card:hover .dvart .rk, .brand:hover .dvart .rk { animation: dvrk 1.2s ease-in-out infinite; }
+.dvart:hover .shk, .card:hover .dvart .shk, .brand:hover .dvart .shk { animation: dvshk 1.2s ease-in-out infinite; }
+.dvart:hover .coil, .card:hover .dvart .coil, .brand:hover .dvart .coil { animation: dvcoil 1.2s ease-in-out infinite; }
+.dvart:hover .shkmove, .card:hover .dvart .shkmove, .brand:hover .dvart .shkmove { animation: dvshkmove 1.2s ease-in-out infinite; }
+.dvart:hover .pr, .card:hover .dvart .pr, .brand:hover .dvart .pr { animation: dvpr 1.2s ease-in-out infinite; }
+@keyframes dvrk { 0%,100% { transform: rotate(0); } 50% { transform: rotate(12deg); } }
+@keyframes dvshk { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-1.4deg); } }
+@keyframes dvcoil { 0%,100% { transform: scaleX(1); } 50% { transform: scaleX(.8625); } }
+@keyframes dvshkmove { 0%,100% { transform: translateX(0); } 50% { transform: translateX(1.1px); } }
+@keyframes dvpr { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-.23px,-.99px); } }
+@keyframes dvpan { 0%,100% { transform: translateX(0); } 25% { transform: translateX(4px); } 75% { transform: translateX(-4px); } }
+@keyframes dvsteer { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+@keyframes dvrev { 0% { fill: #4a525e; } 40% { fill: #3b82f6; } 80% { fill: #ef4444; } 100% { fill: #4a525e; } }
+@media (prefers-reduced-motion: reduce) { .dvart * { animation: none !important; } }
+.card.big .art svg.dvart { width: 190px; height: 190px; animation: none; border-radius: 42px; box-shadow: 0 18px 44px rgba(0,0,0,.5); }
+.card.soon .sart.pic svg.dvart { border-radius: 14px; }
