@@ -36,6 +36,8 @@ def setup():
         if "raw.githubusercontent" in url:
             raise OSError("demo")
         repo = url.split("/repos/")[1].split("/releases")[0]
+        if "per_page" in url:
+            return [release(repo, "v1.0.1"), release(repo, "v1.0.0")]
         return release(repo, "v1.0.1")
 
     def run(path, args):
@@ -48,7 +50,8 @@ def setup():
             open(os.path.join(loc, "python", "pythonw.exe"), "w").close()
             unins = os.path.join(tmp, "unins000.exe")
             open(unins, "w").close()
-            reg.write("{55265971-8A89-4A37-868A-A0B4F9B8255B}", loc, "1.0.1", unins)
+            ver = os.path.basename(path).split("-")[1]
+            reg.write("{55265971-8A89-4A37-868A-A0B4F9B8255B}", loc, ver, unins)
         return 0
 
     return {"folder": os.path.join(tmp, "data"), "backend": reg, "fetch": fetch,

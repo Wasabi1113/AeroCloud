@@ -44,6 +44,40 @@ def pick_asset(release):
     return None
 
 
+LIST_API = "https://api.github.com/repos/%s/releases?per_page=30"
+
+
+def releases(repo, fetch=None):
+    """Every published release that has an installer, newest first.
+
+    Returns [{"version", "date", "url", "size", "sha256", "notes"}]. Raises
+    when GitHub cannot be reached."""
+    fetch = fetch or _http_json
+    data = fetch(LIST_API % repo)
+    out, seen = [], set()
+    for rel in data if isinstance(data, list) else []:
+        if not isinstance(rel, dict) or rel.get("draft") or rel.get("prerelease"):
+            continue
+        ver = parse_version(rel.get("tag_name"))
+        asset = pick_asset(rel)
+        if ver is None or asset is None or ver in seen:
+            continue
+        url = str(asset.get("browser_download_url", ""))
+        if not url.startswith("https://github.com/%s/releases/download/" % repo):
+            continue
+        seen.add(ver)
+        digest = str(asset.get("digest") or "")
+        out.append({"version": ".".join(str(x) for x in ver), "key": ver,
+                    "date": str(rel.get("published_at") or "")[:10],
+                    "url": url, "size": int(asset.get("size") or 0),
+                    "sha256": digest[7:].lower() if digest.startswith("sha256:") else "",
+                    "notes": str(rel.get("body") or "")[:600]})
+    out.sort(key=lambda r: r["key"], reverse=True)
+    for r in out:
+        del r["key"]
+    return out
+
+
 def _http_json(url):
     req = urllib.request.Request(url, headers={
         "User-Agent": "AeroCloud-updater",

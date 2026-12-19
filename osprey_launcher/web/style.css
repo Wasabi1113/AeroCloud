@@ -148,16 +148,35 @@ button.primary.big:hover:not(:disabled) { transform: translateY(-1px); }
 .card.soon .ribbon { top: 10px; right: 10px; font-size: 9.5px; }
 @media (max-width: 900px) { .card.big { grid-template-columns: 1fr; } .card.big .art { min-height: 150px; border-right: 0; border-bottom: 1px solid var(--line); } }
 
-/* ---------------------------------------------------- moving flow logo */
-.flowlogo { overflow: visible; }
-.flowlogo .flow path { stroke-width: 1.5; stroke-opacity: .5; stroke-dasharray: 9 34; animation: flowrun 2.6s linear infinite; mix-blend-mode: soft-light; }
-.flowlogo .flow path:nth-child(2n) { animation-duration: 3.3s; stroke-dasharray: 14 40; animation-name: flowrun2; }
-.flowlogo .flow path:nth-child(3n) { animation-duration: 2.1s; stroke-opacity: .7; }
-@keyframes flowrun { to { stroke-dashoffset: -43; } }
-@keyframes flowrun2 { to { stroke-dashoffset: -54; } }
-@media (prefers-reduced-motion: reduce) { .flowlogo .flow path { animation: none; } }
-.art img.appicon { width: 150px; height: 150px; border-radius: 30px; animation: floaty 5s ease-in-out infinite;
-  box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 40px color-mix(in srgb, var(--c) 35%, transparent); }
+/* ------------------------------------------------- pictures on cards */
+.card.big .art svg.carart { width: 250px; height: 250px; animation: none; filter: drop-shadow(0 14px 22px rgba(0,0,0,.5)); overflow: visible; }
+.carart .wheels, .carart .speed { opacity: 0; transition: opacity .2s; }
+.carart .spin { animation: wheelspin .45s linear infinite; animation-play-state: paused; }
+.carart .speed path { stroke-dasharray: 26 200; animation: speedrun .5s linear infinite; animation-play-state: paused; }
+.carart .speed path:nth-child(2n) { animation-duration: .38s; }
+.card:hover .carart .wheels { opacity: 1; } .card:hover .carart .speed { opacity: .55; }
+.card:hover .carart .spin, .card:hover .carart .speed path { animation-play-state: running; }
+.card:hover .carart image { animation: carbob .22s ease-in-out infinite; }
+@keyframes wheelspin { to { transform: rotate(-360deg); } }
+@keyframes speedrun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -226; } }
+@keyframes carbob { 50% { transform: translateY(-1.5px); } }
+.card.soon .sart.pic { width: 64px; height: 64px; border: 0; background: none; opacity: 1; padding: 0; }
+.card.soon .sart.pic svg { width: 64px; height: 64px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.flowart .flow path { stroke-width: 2.6; stroke-opacity: 0; stroke-dasharray: 16 22; transition: stroke-opacity .25s; animation: flowrun 1.1s linear infinite; animation-play-state: paused; }
+.flowart .flow path:nth-child(2n) { animation-duration: 1.5s; }
+.flowart .flow path:nth-child(3n) { animation-duration: .9s; }
+.card:hover .flowart .flow path { stroke-opacity: .6; animation-play-state: running; }
+@keyframes flowrun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 38; } }
+@media (prefers-reduced-motion: reduce) { .carart .spin, .carart .speed path, .flowart .flow path, .card:hover .carart image { animation: none; } }
+button.link.plain:hover:not(:disabled) { color: var(--accent); }
+
+/* ------------------------------------------------------ version list */
+.ask-card.wide { width: min(560px, 94vw); }
+.verslist { margin-top: 14px; display: grid; gap: 8px; max-height: 46vh; overflow: auto; }
+.vrow { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel2); }
+.vrow.here { border-color: rgba(63,207,142,.45); }
+.vrow b { font: 700 15px var(--mono); min-width: 58px; } .vrow span { color: var(--dim); font: 12px var(--mono); }
+.vrow .pill { font-style: normal; } .vrow button { padding: 7px 14px; }
 
 /* ------------------------------------------- launch button, pressed in */
 button.primary.big.pressed, button.primary.big.pressed:disabled { opacity: 1; cursor: default; transform: translateY(1px);
@@ -190,3 +209,4 @@ button.pressed::after { content: ""; position: absolute; inset: 0; background: l
 button.danger { background: linear-gradient(180deg, #d9573c, #b8432b); border-color: #f08a72; color: #fff; font-weight: 600; }
 button.danger:hover:not(:disabled) { background: linear-gradient(180deg, #ec6a4e, #c94d33); border-color: #ffb09c; }
 .card.soon { padding-top: 34px; }
+.pill.ok { color: var(--ok); border-color: rgba(63,207,142,.4); }

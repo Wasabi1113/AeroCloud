@@ -204,8 +204,11 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": True})
         if path in ("/api/app/install", "/api/app/uninstall"):
             action = "remove" if path.endswith("/uninstall") else "install"
-            ok = m.request(action, str(body.get("id", "")))
+            ok = m.request(action, str(body.get("id", "")),
+                           str(body.get("version", "")) if action == "install" else "")
             return self._send(200 if ok else 409, {"started": ok})
+        if path == "/api/app/versions":
+            return self._send(200, m.versions(str(body.get("id", ""))))
         if path == "/api/app/installall":
             return self._send(200, {"started": m.install_all()})
         if path == "/api/app/launch":

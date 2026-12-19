@@ -11,18 +11,7 @@
 <body>
 <div id="app">
   <header id="top">
-    <svg class="logo flowlogo" viewBox="0 0 100 100" aria-label="Aero Cloud">
-      <defs><clipPath id="lgclip"><rect width="100" height="100" rx="23"/></clipPath></defs>
-      <g clip-path="url(#lgclip)">
-        <image href="logo.png" width="100" height="100"/>
-        <g class="flow" fill="none" stroke="#fff" stroke-linecap="round">
-          <path d="M-5,2 C30,8 55,28 105,30"/><path d="M-5,10 C25,14 50,38 105,40"/><path d="M-5,17 C20,20 45,48 105,50"/>
-          <path d="M-5,38 C8,62 40,80 105,80"/><path d="M-5,50 C10,70 45,86 105,86"/><path d="M-5,62 C15,78 50,91 105,91"/>
-          <path d="M-5,76 C25,86 60,95 105,95"/>
-        </g>
-        <image href="logo_foils.png" width="100" height="100"/>
-      </g>
-    </svg>
+    <img class="logo" src="logo.png" alt="Osprey Racing">
     <div>
       <div class="title">AERO CLOUD</div>
       <div class="subtitle">aero tools in one place</div>
@@ -72,6 +61,14 @@
 </div>
 <div id="toast"></div>
 <script src="app.js"></script>
+<div id="vers" class="ask" hidden>
+  <div class="ask-card wide">
+    <h3 id="versTitle"></h3>
+    <div class="ask-body" id="versNote"></div>
+    <div id="versList" class="verslist"></div>
+    <div class="ask-row"><button id="versClose">Close</button></div>
+  </div>
+</div>
 <div id="ask" class="ask" hidden>
   <div class="ask-card">
     <div class="ask-icon" id="askIcon"></div>

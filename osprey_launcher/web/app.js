@@ -58,13 +58,61 @@ function launchBtn(a, main) {
   if ((LAUNCH[a.id] || 0) > Date.now()) return '<button class="primary big pressed" disabled>Launching</button>';
   return '<button class="' + (main ? "primary big" : "big") + '" data-act="launch">Launch</button>';
 }
-function art(a) { return a.image ? '<img class="appicon" src="' + esc(a.image) + '" alt="">' : glyph(a.icon); }
+// Pictures for the cards. The car's wheels turn and the airfoil flow runs
+// only while the mouse is over the card.
+function wheel(cx, cy, rx, ry) {
+  return '<g transform="translate(' + cx + " " + cy + ") scale(" + (rx / ry).toFixed(3) + ' 1)"><g class="spin">' +
+    '<circle r="' + ry + '" fill="#9fb2d0"/><circle r="' + (ry * 0.72).toFixed(1) + '" fill="#6d82a8"/>' +
+    '<path stroke="#1b2b52" stroke-width="' + (ry * 0.2).toFixed(1) + '" stroke-linecap="round" d="M0 0V-' + ry * 0.85 + "M0 0L" + (ry * 0.81).toFixed(1) + " -" + (ry * 0.26).toFixed(1) +
+    "M0 0L" + (ry * 0.5).toFixed(1) + " " + (ry * 0.69).toFixed(1) + "M0 0L-" + (ry * 0.5).toFixed(1) + " " + (ry * 0.69).toFixed(1) + "M0 0L-" + (ry * 0.81).toFixed(1) + " -" + (ry * 0.26).toFixed(1) + '"/>' +
+    '<circle r="' + (ry * 0.2).toFixed(1) + '" fill="#1b2b52"/></g></g>';
+}
+const ART = {
+  pose_car: '<svg class="carart" viewBox="0 0 768 768"><g fill="#0e1a38"><ellipse cx="432" cy="478" rx="52" ry="70"/><ellipse cx="636" cy="372" rx="50" ry="66"/>' +
+    '<ellipse cx="188" cy="398" rx="48" ry="50"/><ellipse cx="338" cy="290" rx="44" ry="42"/></g>' +
+    '<g class="speed" stroke="#7fb8ff" stroke-width="5" stroke-linecap="round" fill="none"><path d="M560 520l120 -62"/><path d="M610 560l90 -47"/><path d="M500 600l70 -36"/><path d="M690 470l50 -26"/></g>' +
+    '<image href="app_pose_assistant.png" width="768" height="768"/><g class="wheels">' + wheel(447, 482, 20, 35) + wheel(653, 376, 18, 32) + wheel(203, 414, 12, 25) + "</g></svg>",
+  flow: '<svg class="flowart" viewBox="0 0 100 100"><defs><clipPath id="fclip"><rect width="100" height="100" rx="23"/></clipPath></defs><g clip-path="url(#fclip)">' +
+    '<image href="app_multi_element.png" width="100" height="100"/><g class="flow" fill="none" stroke-linecap="round">' +
+    '<path stroke="#bfe0ff" d="M-5,2 C30,8 55,28 105,30"/><path stroke="#bfe0ff" d="M-5,10 C25,14 50,38 105,40"/><path stroke="#d8ecff" d="M-5,17 C20,20 45,48 105,50"/>' +
+    '<path stroke="#fff7b0" d="M-5,38 C8,62 40,80 105,80"/><path stroke="#fff7b0" d="M-5,50 C10,70 45,86 105,86"/><path stroke="#eaffc0" d="M-5,62 C15,78 50,91 105,91"/>' +
+    '<path stroke="#bfe0ff" d="M-5,76 C25,86 60,95 105,95"/></g><image href="app_multi_element_foils.png" width="100" height="100"/></g></svg>',
+};
+function art(a) { return ART[a.art] || glyph(a.icon); }
+
+async function pickVersion(id) {
+  const a = S.state.apps.find((x) => x.id === id);
+  $("#versTitle").textContent = a.name + " versions";
+  $("#versNote").textContent = "Looking on GitHub";
+  $("#versList").innerHTML = ""; $("#vers").hidden = false;
+  $("#versClose").onclick = () => { $("#vers").hidden = true; };
+  $("#vers").onclick = (e) => { if (e.target.id === "vers") $("#vers").hidden = true; };
+  let r;
+  try { r = await api("/api/app/versions", { id }); } catch (e) { r = { ok: false, error: String(e.message || e), versions: [] }; }
+  if (!r.ok) { $("#versNote").textContent = r.error || "Could not get the list."; return; }
+  if (!r.versions.length) { $("#versNote").textContent = "No release has an installer yet."; return; }
+  $("#versNote").textContent = "Pick any release. Your settings and saved files stay. Going back to an older one is fine, and you can come forward again the same way.";
+  $("#versList").innerHTML = r.versions.map((v, i) => {
+    const here = r.installed === v.version;
+    return '<div class="vrow' + (here ? " here" : "") + '"><b>' + esc(v.version) + "</b><span>" + esc(v.date) + "</span>" +
+      (i === 0 ? '<i class="pill">Newest</i>' : "") + (here ? '<i class="pill ok">Installed</i>' : "") +
+      '<span class="spacer"></span><button' + (here ? "" : ' class="primary"') + ' data-ver="' + esc(v.version) + '">' + (here ? "Install again" : "Install this") + "</button></div>";
+  }).join("");
+  $("#versList").onclick = async (e) => {
+    const b = e.target.closest("button[data-ver]"); if (!b) return;
+    $("#vers").hidden = true;
+    const s2 = await api("/api/app/install", { id, version: b.dataset.ver });
+    toast(s2.started ? "Installing " + a.name + " " + b.dataset.ver : "Something is already running for it.");
+    S.state = await api("/api/state"); S.shown = ""; render();
+  };
+}
+
 
 function card(a) {
   const t = a.task, busy = ["queued", "downloading", "installing", "removing"].includes(t.state);
   const style = ' style="--c:' + esc(a.accent) + '"';
   if (a.soon) {
-    return '<div class="card soon" data-id="' + a.id + '"' + style + '><div class="sart">' + glyph(a.icon) + "</div>" +
+    return '<div class="card soon" data-id="' + a.id + '"' + style + '><div class="sart' + (ART[a.art] ? " pic" : "") + '">' + art(a) + "</div>" +
       '<div class="sbody"><div class="cname">' + esc(a.name) + '</div><div class="ctag">' + esc(a.tagline) + '</div>' +
       '<div class="cdesc">' + esc(a.description) + '</div></div><span class="ribbon">COMING SOON</span></div>';
   }
@@ -73,6 +121,7 @@ function card(a) {
   else if (a.update) acts = '<button class="primary big" data-act="install">Update to ' + esc(a.latest) + '</button>' + launchBtn(a, false);
   else if (a.installed) acts = launchBtn(a, true);
   else acts = '<button class="primary big" data-act="install"' + (a.reachable ? "" : " disabled") + ">Install</button>";
+  acts += '<button class="link plain" data-act="versions">Versions</button>';
   if (a.installed) acts += '<button class="link" data-act="remove">Uninstall</button>';
   if (busy) {
     const pct = t.total ? Math.round(100 * t.done / t.total) : 0;
@@ -136,6 +185,7 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const id = b.closest(".card").dataset.id, act = b.dataset.act;
   if (act === "launch") return launch(id);
+  if (act === "versions") return pickVersion(id);
   if (act === "remove") {
     const name = S.state.apps.find((a) => a.id === id).name;
     if (!await ask("Uninstall " + name + "?", "<ul><li>Removes " + esc(name) + " and what it saved on this PC.</li>" +
@@ -217,6 +267,7 @@ $("#rmSelf").onclick = async () => {
   try { r = await api("/api/uninstall", {}); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
   if (!r.ok) { toast(r.error || "Could not uninstall."); return; }
   document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#e8edf3;font:16px system-ui;text-align:center">' +
-    '<div><div style="font-size:22px;font-weight:700;margin-bottom:8px">Removing the launcher</div>' +
-    '<div style="color:#7f8fa3">This window can be closed. It takes a few seconds.</div></div></div>';
+    '<div><div style="font-size:22px;font-weight:700;margin-bottom:8px">Removing Aero Cloud</div>' +
+    '<div style="color:#7f8fa3">This window closes by itself in a moment.</div></div></div>';
+  setTimeout(() => { try { window.close(); } catch (_) { /* the cleanup closes it */ } }, 1200);
 };

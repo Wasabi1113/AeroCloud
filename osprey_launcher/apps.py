@@ -124,6 +124,7 @@ class Manager:
         self.queue = []
         self.worker = None
         self.remove_wait = 90.0
+        self.release_lists = {}              # id -> releases last listed
 
     def exe_path(self, e, rec):
         """Where the program's start file should be, or '' when it cannot be
@@ -161,6 +162,24 @@ class Manager:
             if e.get("status") != "soon":
                 self.newest(e, force)
 
+    def versions(self, app_id):
+        """Every installable release of a program, newest first, for going
+        back to an older one. {"ok", "error", "versions", "installed"}."""
+        e = self.entry(app_id)
+        if e is None or e.get("status") == "soon":
+            return {"ok": False, "error": "That program is not available yet.",
+                    "versions": [], "installed": ""}
+        rec = self.registry.read(e["app_id"]) or {}
+        try:
+            found = updater.releases(e["repo"], self.fetch)
+        except Exception as exc:
+            return {"ok": False, "versions": [], "installed": rec.get("version", ""),
+                    "error": "Could not reach GitHub (%s)." % type(exc).__name__}
+        with self.lock:
+            self.release_lists[app_id] = found
+        return {"ok": True, "error": "", "versions": found,
+                "installed": rec.get("version", "")}
+
     def busy(self):
         with self.lock:
             return bool(self.queue) or any(
@@ -174,7 +193,7 @@ class Manager:
                     "tagline": e.get("tagline", ""),
                     "description": e.get("description", ""),
                     "icon": e.get("icon", ""), "accent": e.get("accent", "#0096ff"),
-                    "image": _safe_image(e.get("image")),
+                    "art": e.get("art") if e.get("art") in ("pose_car", "flow") else "",
                     "soon": e.get("status") == "soon", "installed": False,
                     "installed_version": "", "latest": "", "update": False, "damaged": False,
                     "size": 0, "reachable": True, "task": self.task(e["id"])}
@@ -211,8 +230,9 @@ class Manager:
             t.update(kw)
 
     # -- asking ----------------------------------------------------------
-    def request(self, action, app_id):
-        """Queue an install, update or uninstall. Returns False if refused."""
+    def request(self, action, app_id, version=""):
+        """Queue an install, update or uninstall. Returns False if refused.
+        version picks one release instead of the newest."""
         e = self.entry(app_id)
         if e is None or e.get("status") == "soon":
             return False
@@ -221,7 +241,7 @@ class Manager:
                                               "installing", "removing"):
                 return False
             self._set(app_id, state="queued", done=0, total=0, error="")
-            self.queue.append((action, app_id))
+            self.queue.append((action, app_id, str(version or "")))
             if self.worker is None or not self.worker.is_alive():
                 self.worker = threading.Thread(target=self._work, daemon=True)
                 self.worker.start()
@@ -242,19 +262,35 @@ class Manager:
             with self.lock:
                 if not self.queue:
                     return
-                action, app_id = self.queue.pop(0)
+                action, app_id, version = self.queue.pop(0)
             try:
                 if action == "remove":
                     self._remove(app_id)
                 else:
-                    self._install(app_id)
+                    self._install(app_id, version)
                 self._set(app_id, state="idle", error="")
             except Exception as exc:
                 self._set(app_id, state="error", error=str(exc) or type(exc).__name__)
 
-    def _install(self, app_id):
+    def _pick(self, e, version):
+        """The release with this version number, as an install info dict."""
+        want = updater.parse_version(version)
+        with self.lock:
+            known = list(self.release_lists.get(e["id"]) or [])
+        if not any(updater.parse_version(r["version"]) == want for r in known):
+            try:
+                known = updater.releases(e["repo"], self.fetch)
+            except Exception:
+                raise RuntimeError("Could not reach GitHub.")
+        for r in known:
+            if want is not None and updater.parse_version(r["version"]) == want:
+                return {"ok": True, "latest": r["version"], "url": r["url"],
+                        "size": r["size"], "sha256": r["sha256"], "error": ""}
+        raise RuntimeError("Version %s has no installer to download." % version)
+
+    def _install(self, app_id, version=""):
         e = self.entry(app_id)
-        info = self.newest(e, force=True)
+        info = self._pick(e, version) if version else self.newest(e, force=True)
         if not info["ok"]:
             raise RuntimeError(info["error"] or "Could not reach GitHub.")
         if not info["url"]:

@@ -18,7 +18,7 @@
           "run_osprey_aero.py"
         ]
       },
-      "image": "app_pose_assistant.png"
+      "art": "pose_car"
     },
     {
       "id": "wing_designer",
@@ -27,7 +27,8 @@
       "description": "Builds aero elements with variables such as angle of attack, chord length, which airfoil and how many elements.",
       "icon": "wing",
       "accent": "#3fcf8e",
-      "status": "soon"
+      "status": "soon",
+      "art": "flow"
     },
     {
       "id": "driver_mode",
