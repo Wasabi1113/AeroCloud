@@ -51,7 +51,7 @@ def main():
 
     # catalog rules
     good = apps.clean_catalog(bundled)
-    check("bundled catalog is all valid", len(good) == len(bundled["apps"]) == 5)
+    check("bundled catalog is all valid", len(good) == len(bundled["apps"]) == 3)
     bad = dict(bundled["apps"][0], repo="evil/Thing")
     check("foreign owner refused", not apps.valid_entry(bad))
     check("bad id refused", not apps.valid_entry(dict(bundled["apps"][0], id="A B")))
@@ -72,7 +72,7 @@ def main():
     check("offline falls back to saved copy", len(got) == 1)
     os.remove(cache)
     got = apps.load_catalog(os.path.join(root, "catalog.json"), cache, fetch=down)
-    check("then to the bundled copy", len(got) == 5)
+    check("then to the bundled copy", len(got) == 3)
 
     # install, update, remove, launch
     reg = registry.FakeRegistry(os.path.join(tmp, "reg.json"))

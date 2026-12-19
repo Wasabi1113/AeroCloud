@@ -12,20 +12,17 @@
       "repo": "Wasabi1113/PoseAssistant",
       "app_id": "{55265971-8A89-4A37-868A-A0B4F9B8255B}",
       "window_title": "Pose Assistant",
-      "run": { "exe": "python\\pythonw.exe", "args": ["run_osprey_aero.py"] }
-    },
-    {
-      "id": "corner_scenarios",
-      "name": "Corner Scenarios",
-      "tagline": "Many poses, one corner, one answer.",
-      "description": "Builds a set of car positions for a corner or a straight, sends each one to the simulation and shows how much the aero changes between them.",
-      "icon": "scenario",
-      "accent": "#e0a24a",
-      "status": "soon"
+      "run": {
+        "exe": "python\\pythonw.exe",
+        "args": [
+          "run_osprey_aero.py"
+        ]
+      },
+      "image": "app_pose_assistant.png"
     },
     {
       "id": "wing_designer",
-      "name": "Wing Designer",
+      "name": "Multi-Element Optimizer",
       "tagline": "Airfoils, angles and chord lengths as variables.",
       "description": "Builds aero elements with variables such as angle of attack, chord length, which airfoil and how many elements.",
       "icon": "wing",
@@ -33,18 +30,9 @@
       "status": "soon"
     },
     {
-      "id": "package_optimizer",
-      "name": "Package Optimizer",
-      "tagline": "Finds the best overall aero package.",
-      "description": "Runs many design iterations through the simulation and looks for the best package for corners and straights together, not just top speed.",
-      "icon": "optimizer",
-      "accent": "#b07cff",
-      "status": "soon"
-    },
-    {
       "id": "driver_mode",
-      "name": "Driver Mode",
-      "tagline": "Drive the latest car on a race track.",
+      "name": "Driver Visibility Check",
+      "tagline": "See what the driver sees from the seat.",
       "description": "Put the newest model or any chosen parts on the car and drive it to see what the driver sees.",
       "icon": "drive",
       "accent": "#e36b52",

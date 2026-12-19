@@ -37,6 +37,29 @@ function pills(a) {
   return out.join("");
 }
 
+// A question box in the page's own style, in place of the browser's grey one.
+const TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>';
+function ask(title, bodyHtml, yes) {
+  return new Promise((done) => {
+    $("#askTitle").textContent = title; $("#askBody").innerHTML = bodyHtml; $("#askIcon").innerHTML = TRASH;
+    const y = $("#askYes"); y.textContent = yes || "Uninstall"; y.className = "danger";
+    const end = (v) => { $("#ask").hidden = true; document.removeEventListener("keydown", key); done(v); };
+    const key = (e) => { if (e.key === "Escape") end(false); };
+    y.onclick = () => end(true); $("#askNo").onclick = () => end(false);
+    $("#ask").onclick = (e) => { if (e.target.id === "ask") end(false); };
+    document.addEventListener("keydown", key);
+    $("#ask").hidden = false; $("#askNo").focus();
+  });
+}
+function tell(title, text) { toast(text); }
+
+const LAUNCH = {};   // app id -> time until which its button shows Launching
+function launchBtn(a, main) {
+  if ((LAUNCH[a.id] || 0) > Date.now()) return '<button class="primary big pressed" disabled>Launching</button>';
+  return '<button class="' + (main ? "primary big" : "big") + '" data-act="launch">Launch</button>';
+}
+function art(a) { return a.image ? '<img class="appicon" src="' + esc(a.image) + '" alt="">' : glyph(a.icon); }
+
 function card(a) {
   const t = a.task, busy = ["queued", "downloading", "installing", "removing"].includes(t.state);
   const style = ' style="--c:' + esc(a.accent) + '"';
@@ -47,8 +70,8 @@ function card(a) {
   }
   let acts = "", bar = "", msg = "";
   if (a.damaged) acts = '<button class="primary big" data-act="install">Repair</button>';
-  else if (a.update) acts = '<button class="primary big" data-act="install">Update to ' + esc(a.latest) + '</button><button class="big" data-act="launch">Play</button>';
-  else if (a.installed) acts = '<button class="primary big" data-act="launch">Play</button>';
+  else if (a.update) acts = '<button class="primary big" data-act="install">Update to ' + esc(a.latest) + '</button>' + launchBtn(a, false);
+  else if (a.installed) acts = launchBtn(a, true);
   else acts = '<button class="primary big" data-act="install"' + (a.reachable ? "" : " disabled") + ">Install</button>";
   if (a.installed) acts += '<button class="link" data-act="remove">Uninstall</button>';
   if (busy) {
@@ -60,7 +83,7 @@ function card(a) {
   if (t.state === "error") msg = '<div class="errbox">' + esc(t.error) + "</div>";
   const state = a.damaged ? '<span class="ribbon warn">NEEDS REPAIR</span>' : a.update ? '<span class="ribbon upd">UPDATE</span>'
     : a.installed ? '<span class="ribbon ok">INSTALLED</span>' : "";
-  return '<div class="card big" data-id="' + a.id + '"' + style + '><div class="art">' + glyph(a.icon) + state + "</div>" +
+  return '<div class="card big" data-id="' + a.id + '"' + style + '><div class="art">' + art(a) + state + "</div>" +
     '<div class="cbody"><div class="cname">' + esc(a.name) + '</div><div class="ctag">' + esc(a.tagline) + "</div>" +
     '<div class="cdesc">' + esc(a.description) + '</div><div class="pills">' + pills(a) + "</div>" + bar + msg +
     '<div class="cact">' + acts + "</div></div></div>";
@@ -80,7 +103,7 @@ function render() {
     }
     const inst = st.apps.filter((a) => a.installed);
     $("#installedList").innerHTML = inst.length ? inst.map((a) =>
-      '<a class="navitem' + (a.update ? " upd" : "") + '" data-play="' + a.id + '"><span class="dot"></span>' + esc(a.name) + '<span class="play">PLAY</span></a>').join("")
+      '<a class="navitem' + (a.update ? " upd" : "") + '" data-play="' + a.id + '"><span class="dot"></span>' + esc(a.name) + '<span class="play">LAUNCH</span></a>').join("")
       : '<div class="navempty">Nothing yet</div>';
     const miss = st.apps.filter((a) => !a.soon && (!a.installed || a.update || a.damaged) && !(a.task.state !== "idle" && a.task.state !== "error"));
     const ia = $("#installAll");
@@ -115,15 +138,20 @@ document.addEventListener("click", async (e) => {
   if (act === "launch") return launch(id);
   if (act === "remove") {
     const name = S.state.apps.find((a) => a.id === id).name;
-    if (!confirm("Remove " + name + " from this PC? Your workspace files stay.")) return;
+    if (!await ask("Uninstall " + name + "?", "<ul><li>Removes " + esc(name) + " and what it saved on this PC.</li>" +
+      '<li class="keep">Your shared workspace folder stays.</li><li class="keep">You can install it again any time.</li></ul>')) return;
     await api("/api/app/uninstall", { id });
   } else await api("/api/app/install", { id });
   S.state = await api("/api/state"); render(); S.shown = ""; render();
 });
 
 async function launch(id) {
-  const r = await api("/api/app/launch", { id });
-  toast(r.ok ? "Starting..." : r.error);
+  if ((LAUNCH[id] || 0) > Date.now()) return;
+  LAUNCH[id] = Date.now() + 7000; S.shown = ""; render();
+  setTimeout(() => { S.shown = ""; render(); }, 7100);
+  let r;
+  try { r = await api("/api/app/launch", { id }); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
+  if (!r.ok) { LAUNCH[id] = 0; S.shown = ""; render(); toast(r.error); }
 }
 $("#installAll").onclick = async () => {
   const r = await api("/api/app/installall", {});
@@ -182,12 +210,12 @@ poll();
 setTimeout(() => checkUpdates(false), 2500);
 
 $("#rmSelf").onclick = async () => {
-  if (!confirm("Uninstall Aero Cloud?\n\nThis removes the launcher and everything it saved or downloaded.\n\n" +
-      "Programs you installed with it stay on this PC. Remove those first with their Uninstall button if you want them gone too. " +
-      "Your shared workspace folder is not touched.\n\nThis cannot be undone.")) return;
+  if (!await ask("Uninstall Aero Cloud?", "<ul><li>Removes Aero Cloud and everything it saved or downloaded.</li>" +
+      '<li class="keep">Programs you installed with it stay. Remove those first with their own Uninstall if you want them gone too.</li>' +
+      '<li class="keep">Your shared workspace folder is not touched.</li></ul><div class="fine">This cannot be undone.</div>')) return;
   let r;
   try { r = await api("/api/uninstall", {}); } catch (e) { r = { ok: false, error: String(e.message || e) }; }
-  if (!r.ok) { alert(r.error || "Could not uninstall."); return; }
+  if (!r.ok) { toast(r.error || "Could not uninstall."); return; }
   document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;color:#e8edf3;font:16px system-ui;text-align:center">' +
     '<div><div style="font-size:22px;font-weight:700;margin-bottom:8px">Removing the launcher</div>' +
     '<div style="color:#7f8fa3">This window can be closed. It takes a few seconds.</div></div></div>';

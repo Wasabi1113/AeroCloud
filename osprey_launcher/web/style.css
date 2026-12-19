@@ -147,3 +147,46 @@ button.primary.big:hover:not(:disabled) { transform: translateY(-1px); }
 .card.soon .cdesc { display: none; }
 .card.soon .ribbon { top: 10px; right: 10px; font-size: 9.5px; }
 @media (max-width: 900px) { .card.big { grid-template-columns: 1fr; } .card.big .art { min-height: 150px; border-right: 0; border-bottom: 1px solid var(--line); } }
+
+/* ---------------------------------------------------- moving flow logo */
+.flowlogo { overflow: visible; }
+.flowlogo .flow path { stroke-width: 1.5; stroke-opacity: .5; stroke-dasharray: 9 34; animation: flowrun 2.6s linear infinite; mix-blend-mode: soft-light; }
+.flowlogo .flow path:nth-child(2n) { animation-duration: 3.3s; stroke-dasharray: 14 40; animation-name: flowrun2; }
+.flowlogo .flow path:nth-child(3n) { animation-duration: 2.1s; stroke-opacity: .7; }
+@keyframes flowrun { to { stroke-dashoffset: -43; } }
+@keyframes flowrun2 { to { stroke-dashoffset: -54; } }
+@media (prefers-reduced-motion: reduce) { .flowlogo .flow path { animation: none; } }
+.art img.appicon { width: 150px; height: 150px; border-radius: 30px; animation: floaty 5s ease-in-out infinite;
+  box-shadow: 0 18px 44px rgba(0,0,0,.5), 0 0 40px color-mix(in srgb, var(--c) 35%, transparent); }
+
+/* ------------------------------------------- launch button, pressed in */
+button.primary.big.pressed, button.primary.big.pressed:disabled { opacity: 1; cursor: default; transform: translateY(1px);
+  background: linear-gradient(180deg, #0a4f8c, #0b5ea6); border-color: #1d6fb5; color: #cfe6fb;
+  box-shadow: inset 0 3px 8px rgba(0,0,0,.5); display: inline-flex; align-items: center; gap: 10px; position: relative; overflow: hidden; }
+button.pressed::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .7s linear infinite; }
+button.pressed::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%);
+  transform: translateX(-100%); animation: sheen 1.3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes sheen { to { transform: translateX(100%); } }
+
+/* ------------------------------------------------------ question box */
+.ask { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(3,6,10,.72); backdrop-filter: blur(4px); }
+.ask[hidden] { display: none; }
+.ask-card { width: min(470px, 92vw); padding: 26px 28px 22px; border: 1px solid var(--line2); border-radius: 16px; background: var(--panel);
+  box-shadow: 0 30px 90px rgba(0,0,0,.65); animation: askin .18s ease both; }
+@keyframes askin { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.ask-icon { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 14px;
+  color: var(--warn); background: rgba(227,107,82,.12); border: 1px solid rgba(227,107,82,.35); }
+.ask-icon svg { width: 24px; height: 24px; }
+.ask-card h3 { margin: 0 0 10px; font-size: 19px; }
+.ask-body { color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+.ask-body ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.ask-body li { display: flex; gap: 9px; align-items: flex-start; }
+.ask-body li::before { content: ""; flex: none; width: 7px; height: 7px; margin-top: 7px; border-radius: 50%; background: var(--warn); }
+.ask-body li.keep::before { background: var(--ok); }
+.ask-body .fine { margin-top: 14px; color: var(--dim); font-size: 12.5px; }
+.ask-row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.ask-row button { padding: 9px 20px; }
+button.danger { background: linear-gradient(180deg, #d9573c, #b8432b); border-color: #f08a72; color: #fff; font-weight: 600; }
+button.danger:hover:not(:disabled) { background: linear-gradient(180deg, #ec6a4e, #c94d33); border-color: #ffb09c; }
+.card.soon { padding-top: 34px; }

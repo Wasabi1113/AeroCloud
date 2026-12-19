@@ -54,7 +54,7 @@ def main():
 
     code, st = call(port, "/api/state", tok)
     ids = [a["id"] for a in st["apps"]]
-    check("state lists the apps", code == 200 and ids[0] == "pose_assistant" and len(ids) == 5)
+    check("state lists the apps", code == 200 and ids[0] == "pose_assistant" and len(ids) == 3)
     check("workspace was created", os.path.isdir(os.path.join(ws, "space", "shared")))
     check("page is served", urllib.request.urlopen("http://127.0.0.1:%d/" % port).read().find(tok.encode()) > 0)
     check("path escape refused", call(port, "/..%2f..%2fetc/passwd", tok)[0] in (403, 404))

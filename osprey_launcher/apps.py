@@ -47,6 +47,12 @@ def valid_entry(e):
         return False
 
 
+def _safe_image(name):
+    """A picture shipped in the web folder: a plain file name, nothing else."""
+    name = str(name or "")
+    return name if re.fullmatch(r"[A-Za-z0-9_]+\.png", name) else ""
+
+
 def clean_catalog(data):
     apps = data.get("apps") if isinstance(data, dict) else None
     if not isinstance(apps, list):
@@ -168,6 +174,7 @@ class Manager:
                     "tagline": e.get("tagline", ""),
                     "description": e.get("description", ""),
                     "icon": e.get("icon", ""), "accent": e.get("accent", "#0096ff"),
+                    "image": _safe_image(e.get("image")),
                     "soon": e.get("status") == "soon", "installed": False,
                     "installed_version": "", "latest": "", "update": False, "damaged": False,
                     "size": 0, "reachable": True, "task": self.task(e["id"])}
